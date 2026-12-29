@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Langit dan Baja — Kampanye & Perang Nusantara</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="description" content="SKYBREAK: AIR COMBAT — arcade jet fighter campaign. Fly the SKYBREAK squadron against the VOID armada.">
+<link rel="stylesheet" href="css/main.css">
+</head>
+<body>
+<canvas id="gl"></canvas>
+<div id="vignette"></div>
+
+<!-- ================= MAIN MENU ================= -->
+<section id="screen-menu" class="screen active">
+  <div class="menu-left">
+    <div class="logo">
+      <div class="logo-mark"><i></i><i></i><i></i></div>
+      <h1>SKYBREAK</h1>
+      <h2>AIR COMBAT</h2>
+      <p class="logo-sub">SKYBREAK SQUADRON · AIRBASE KESTREL · 2087</p>
+    </div>
+    <nav class="menu-buttons" id="mainMenu">
+      <button data-act="new">KAMPANYE · MULAI</button>
+      <button data-act="war" class="war-entry">PERANG NUSANTARA</button>
+      <button data-act="continue">CONTINUE</button>
+      <button data-act="missions">MISSION SELECT</button>
+      <button data-act="hangar">AIRCRAFT HANGAR</button>
+      <button data-act="profile">PILOT PROFILE</button>
+      <button data-act="achievements">ACHIEVEMENTS</button>
+      <button data-act="settings">SETTINGS</button>
+      <button data-act="exit">EXIT TO MENU</button>
+    </nav>
+    <div class="menu-status" id="menuStatus"></div>
+  </div>
+  <div class="menu-right" aria-hidden="true"></div>
+</section>
+
+<!-- ================= MISSION SELECT ================= -->
+<section id="screen-missions" class="screen panel-screen">
+  <header class="screen-head">
+    <button class="back" data-back>◀ BACK</button>
+    <h2>MISSION SELECT</h2>
+    <span class="head-info" id="missionSelectInfo"></span>
+  </header>
+  <div class="missions-layout">
+    <div class="mission-list" id="missionList"></div>
+    <aside class="mission-detail" id="missionDetail"></aside>
+  </div>
+</section>
+
+<!-- ================= HANGAR ================= -->
+<section id="screen-hangar" class="screen panel-screen transparent">
+  <header class="screen-head">
+    <button class="back" data-back>◀ BACK</button>
+    <h2>AIRCRAFT HANGAR</h2>
+    <span class="head-info" id="hangarInfo"></span>
+  </header>
+  <div class="hangar-layout">
+    <aside class="hangar-list" id="hangarList"></aside>
+    <div class="hangar-stage">
+      <div class="hangar-views" id="hangarViews">
+        <button data-view="orbit" class="on">ORBIT</button>
+        <button data-view="front">FRONT</button>
+        <button data-view="side">SIDE</button>
+        <button data-view="back">BACK</button>
+        <button data-view="top">TOP</button>
+        <button data-view="compare" id="btnCompare">COMPARE</button>
+      </div>
+      <div class="hangar-name" id="hangarName"></div>
+    </div>
+    <aside class="hangar-panel" id="hangarPanel"></aside>
+  </div>
+</section>
+
+<!-- ================= PROFILE ================= -->
+<section id="screen-profile" class="screen panel-screen">
+  <header class="screen-head">
+    <button class="back" data-back>◀ BACK</button>
+    <h2>PILOT PROFILE</h2>
+    <span class="head-info" id="profileInfo"></span>
+  </header>
+  <div class="profile-layout" id="profileBody"></div>
+</section>
+
+<!-- ================= ACHIEVEMENTS ================= -->
+<section id="screen-achievements" class="screen panel-screen">
+  <header class="screen-head">
+    <button class="back" data-back>◀ BACK</button>
+    <h2>ACHIEVEMENTS</h2>
+    <span class="head-info" id="achInfo"></span>
+  </header>
+  <div class="achievement-grid" id="achievementGrid"></div>
+</section>
+
+<!-- ================= SETTINGS ================= -->
+<section id="screen-settings" class="screen panel-screen">
+  <header class="screen-head">
+    <button class="back" data-back>◀ BACK</button>
+    <h2>SETTINGS</h2>
+    <span class="head-info" id="settingsInfo"></span>
+  </header>
+  <div class="settings-layout" id="settingsBody"></div>
+</section>
+
+<!-- ================= EXIT ================= -->
+<section id="screen-exit" class="screen center-screen">
+  <div class="exit-card">
+    <h2>FLIGHT SESSION ENDED</h2>
+    <p>Your progress has been saved to this device. You may now close the tab.</p>
+    <button data-back>RETURN TO MENU</button>
+  </div>
+</section>
+
+<!-- ================= BRIEFING ================= -->
+<section id="screen-briefing" class="screen panel-screen">
+  <div class="brief-card">
+    <div class="brief-top">
+      <span id="briefCode">OP-01</span>
+      <h2 id="briefName">FIRST FLIGHT</h2>
+      <p id="briefEnv">SECTOR · CORAL STRAIT</p>
+    </div>
+    <div class="brief-body">
+      <div class="brief-col">
+        <h3>BRIEFING</h3>
+        <p id="briefText"></p>
+        <h3>OBJECTIVES</h3>
+        <ul id="briefObjectives"></ul>
+        <h3>SECONDARY</h3>
+        <p id="briefSecondary"></p>
+      </div>
+      <div class="brief-col">
+        <h3>THREAT ASSESSMENT</h3>
+        <p id="briefEnemies"></p>
+        <h3>LOADOUT</h3>
+        <p id="briefAircraft"></p>
+        <h3>REWARD</h3>
+        <p id="briefReward"></p>
+      </div>
+    </div>
+    <div class="brief-actions">
+      <button id="briefBack">◀ ABORT</button>
+      <button id="briefLaunch" class="primary">LAUNCH MISSION ▶</button>
+    </div>
+  </div>
+</section>
+
+<!-- ================= HUD ================= -->
+<div id="hud" class="hidden">
+  <div class="hud-corner hud-tl">
+    <div class="hud-block">
+      <div class="hud-aircraft"><span id="hudAircraft">SKY-01 FALCON</span><small id="hudStatus">NOMINAL</small></div>
+      <div class="bar-row"><label>HULL</label><div class="bar hull"><i id="barHp"></i></div><span id="valHp">100</span></div>
+      <div class="bar-row"><label>ARMOR</label><div class="bar armor"><i id="barArmor"></i></div><span id="valArmor">0%</span></div>
+      <div class="bar-row"><label>ENERGY</label><div class="bar energy"><i id="barEnergy"></i></div><span id="valEnergy">100</span></div>
+    </div>
+  </div>
+
+  <div class="hud-top">
+    <div class="hud-mission">
+      <div class="hud-mission-name"><span id="hudMissionCode">OP-01</span> <b id="hudMissionName">FIRST FLIGHT</b></div>
+      <div class="hud-progress"><i id="hudProgress"></i></div>
+      <div class="hud-objective" id="hudObjective">—</div>
+      <div class="hud-wave" id="hudWave"></div>
+    </div>
+    <div class="boss-bar hidden" id="bossBar">
+      <div class="boss-head"><span id="bossName">VOID OVERLORD</span><em id="bossPhase">PHASE 1</em></div>
+      <div class="boss-track"><i id="bossFill"></i></div>
+    </div>
+  </div>
+
+  <div class="hud-corner hud-tr">
+    <canvas id="radar" width="150" height="150"></canvas>
+    <div class="hud-info">
+      <div><span>ENEMIES</span><b id="hudEnemies">0</b></div>
+      <div><span>SCORE</span><b id="hudScore">0</b></div>
+      <div><span>TIME</span><b id="hudTime">00:00</b></div>
+    </div>
+  </div>
+
+  <div class="hud-center">
+    <div id="targetBox" class="target-box hidden">
+      <i class="corner c1"></i><i class="corner c2"></i><i class="corner c3"></i><i class="corner c4"></i>
+      <div class="target-label"><b id="targetName">SCOUT DRONE</b><span id="targetDist">0 m</span></div>
+      <div class="target-hp"><i id="targetHp"></i></div>
+    </div>
+    <div id="objMarker" class="obj-marker hidden"><i></i><span id="objMarkerText"></span></div>
+    <div id="combatFeed" class="combat-feed"></div>
+  </div>
+
+  <div class="hud-corner hud-bl">
+    <div class="hud-special">
+      <div class="special-name" id="specialName">NOVA SALVO</div>
+      <div class="special-track"><i id="specialFill"></i></div>
+      <div class="special-state" id="specialState">READY</div>
+    </div>
+    <div class="hud-scan" id="hudScan">SYS · OK</div>
+  </div>
+
+  <div class="hud-corner hud-br">
+    <div class="speedo"><span id="hudSpeed">0</span><small>KM/H</small></div>
+    <div class="hud-keys" id="hudKeys">WASD · SHIFT BOOST · SPACE FIRE · Q SPECIAL · X BRAKE · ESC PAUSE</div>
+  </div>
+
+  <div id="subtitle" class="subtitle hidden"><span id="subtitleWho">COMMANDER</span><p id="subtitleText"></p><div class="waveform"><i></i><i></i><i></i><i></i><i></i></div></div>
+  <div id="warningBanner" class="warning-banner hidden"></div>
+</div>
+
+<!-- ================= TOUCH CONTROLS ================= -->
+<div id="touch" class="hidden">
+  <div id="stick" class="stick"><i id="stickKnob"></i></div>
+  <button id="tPause" class="tb pause-btn">II</button>
+  <div class="touch-buttons">
+    <button id="tSpecial" class="tb small">SPECIAL</button>
+    <button id="tBoost" class="tb small">BOOST</button>
+    <button id="tBrake" class="tb small">BRAKE</button>
+    <button id="tFire" class="tb big">FIRE</button>
+  </div>
+</div>
+
+<!-- ================= PAUSE ================= -->
+<section id="screen-pause" class="screen overlay-screen">
+  <div class="overlay-card">
+    <h2>PAUSED</h2>
+    <p id="pauseInfo"></p>
+    <div class="overlay-buttons">
+      <button data-act="resume" class="primary">RESUME</button>
+      <button data-act="restart">RESTART MISSION</button>
+      <button data-act="settings">SETTINGS</button>
+      <button data-act="hangar">RETURN TO HANGAR</button>
+      <button data-act="menu">MAIN MENU</button>
+    </div>
+  </div>
+</section>
+
+<!-- ================= VICTORY ================= -->
+<section id="screen-victory" class="screen overlay-screen">
+  <div class="overlay-card wide">
+    <div class="result-badge" id="victoryRating">S</div>
+    <h2>MISSION COMPLETED</h2>
+    <p id="victoryMission"></p>
+    <div class="result-grid" id="victoryGrid"></div>
+    <div class="result-rewards" id="victoryRewards"></div>
+    <div class="overlay-buttons">
+      <button data-act="continue" class="primary">CONTINUE</button>
+      <button data-act="retry">REPLAY MISSION</button>
+      <button data-act="menu">MAIN MENU</button>
+    </div>
+  </div>
+</section>
+
+<!-- ================= DEFEAT ================= -->
+<section id="screen-defeat" class="screen overlay-screen">
+  <div class="overlay-card">
+    <h2 class="danger">MISSION FAILED</h2>
+    <p id="defeatReason"></p>
+    <div class="result-grid" id="defeatGrid"></div>
+    <div class="overlay-buttons">
+      <button data-act="retry" class="primary">RETRY</button>
+      <button data-act="hangar">RETURN TO HANGAR</button>
+      <button data-act="menu">MAIN MENU</button>
+    </div>
+  </div>
+</section>
+
+<!-- ================= CINEMATIC ================= -->
+<section id="intro" class="screen cinematic hidden">
+  <canvas id="introCanvas"></canvas>
+  <div id="introLogo" class="intro-logo"><h1>SKYBREAK</h1><h2>AIR COMBAT</h2></div>
+  <div id="introSub" class="intro-sub"><span id="introWho"></span><p id="introText"></p></div>
+  <div class="intro-bars"><i></i><i></i></div>
+  <button id="introSkip" class="skip-btn">SKIP INTRO ▶▶</button>
+</section>
+
+<!-- ================= TOAST ================= -->
+<div id="toast" class="toast"></div>
+
+<div id="fatal" class="fatal hidden"><h2>SYSTEM ERROR</h2><p id="fatalText"></p></div>
+<section id="warShell" aria-label="Mode Perang Nusantara"><header class="war-bar"><strong>PERANG NUSANTARA</strong><span>WASD / Q-E · Spasi · A kapal · Z tank</span><button id="warExit">KEMBALI KE MENU</button></header><iframe id="warFrame" title="Perang Nusantara" src="about:blank" allow="autoplay"></iframe></section>
+
+<script src="vendor/three.min.js"></script>
+<script src="data/world.js"></script>
+<script src="data/aircraft.js"></script>
+<script src="data/enemies.js"></script>
+<script src="data/missions.js"></script>
+<script src="data/achievements.js"></script>
+<script src="js/core/util.js"></script>
+<script src="js/core/audio.js"></script>
+<script src="js/core/storage.js"></script>
+<script src="js/core/state.js"></script>
+<script src="js/core/input.js"></script>
+<script src="js/engine/particles.js"></script>
+<script src="js/engine/sky.js"></script>
+<script src="js/engine/world.js"></script>
+<script src="js/engine/engine.js"></script>
+<script src="js/aircraft/models.js"></script>
+<script src="js/aircraft/player.js"></script>
+<script src="js/combat/combat.js"></script>
+<script src="js/enemies/enemies.js"></script>
+<script src="js/missions/missions.js"></script>
+<script src="js/interface/hangar.js"></script>
+<script src="js/interface/cinematic.js"></script>
+<script src="js/interface/ui.js"></script>
+<script src="js/main.js"></script>
+<script src="js/war-bridge.js"></script>
+</body>
+</html>
