@@ -62,7 +62,7 @@
         p.missions[id] = {
           completed: true,
           bestScore: clampNum(m.bestScore, 0, 1e9, 0),
-          bestRating: typeof m.bestRating === 'string' ? m.bestRating.slice(0, 1) : 'C',
+          bestRating: ['S', 'A', 'B', 'C'].indexOf(m.bestRating) >= 0 ? m.bestRating : 'C',
           bestTime: clampNum(m.bestTime, 0, 99999, 0),
           plays: clampNum(m.plays, 1, 99999, 1)
         };
@@ -156,7 +156,7 @@
     }
   };
 
-  var saveTimer = null;
+  var saveTimer = null, pendingProfile = null;
   S.saveNow = function (profile) {
     try {
       profile.updatedAt = Date.now();
@@ -166,9 +166,28 @@
     } catch (e) { return false; }
   };
   S.save = function (profile) {
+    pendingProfile = profile;
     if (saveTimer) clearTimeout(saveTimer);
-    saveTimer = setTimeout(function () { saveTimer = null; S.saveNow(profile); }, 250);
+    saveTimer = setTimeout(function () {
+      saveTimer = null;
+      var pending = pendingProfile;
+      pendingProfile = null;
+      if (pending) S.saveNow(pending);
+    }, 250);
   };
+
+  S.flush = function () {
+    if (saveTimer) { clearTimeout(saveTimer); saveTimer = null; }
+    if (!pendingProfile) return true;
+    var pending = pendingProfile;
+    pendingProfile = null;
+    return S.saveNow(pending);
+  };
+
+  window.addEventListener('pagehide', S.flush);
+  document.addEventListener('visibilitychange', function () {
+    if (document.visibilityState === 'hidden') S.flush();
+  });
 
   S.reset = function () {
     try { window.localStorage.removeItem(KEY); } catch (e) { /* ignore */ }

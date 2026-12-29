@@ -418,8 +418,8 @@
       '</div>';
 
     html += '<div class="set-card"><h3>GRAPHICS</h3>' +
-      '<div class="set-row"><label>Preset grafis bersama<small>LOW · MEDIUM · HIGH · ULTRA · EXTREME · CINEMATIC</small></label>' +
-      '<div class="seg" data-seg="graphics">' + ['LOW', 'MEDIUM', 'HIGH', 'ULTRA', 'EXTREME', 'CINEMATIC'].map(function (q) { return '<button data-v="' + q + '" class="' + (s.graphics === q ? 'on' : '') + '">' + q + '</button>'; }).join('') + '</div></div>' +
+      '<div class="set-row"><label>Preset grafis bersama<small>LOW · MEDIUM · HIGH · ULTRA</small></label>' +
+      '<div class="seg" data-seg="graphics">' + ['LOW', 'MEDIUM', 'HIGH', 'ULTRA'].map(function (q) { return '<button data-v="' + q + '" class="' + (s.graphics === q ? 'on' : '') + '">' + q + '</button>'; }).join('') + '</div></div>' +
       toggle('motionBlur', 'Speed lines / motion blur', s.motionBlur) +
       toggle('screenShake', 'Screen shake', s.screenShake) +
       toggle('showFps', 'Show FPS counter', s.showFps) +

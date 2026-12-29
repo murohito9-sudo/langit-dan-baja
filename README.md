@@ -4,9 +4,10 @@ Build integrasi awal yang menyatukan game modular SKYBREAK dan mode perang V5. S
 
 ## Cara menjalankan
 
-1. Ekstrak folder `SKYBREAK` dari ZIP.
-2. Buka `SKYBREAK/index.html` di Chrome, Edge, atau Firefox modern. Game kampanye dan menu utama menggunakan berkas lokal, tanpa CDN.
-3. Klik **PERANG NUSANTARA** untuk memuat perang, lalu **Mulai bertempur**.
+1. Ekstrak ZIP repository, atau clone repo `langit-dan-baja`.
+2. Dari folder root repo jalankan `python3 -m http.server 8080`.
+3. Buka `http://localhost:8080` di Chrome, Edge, atau Firefox modern.
+4. Pilih **KAMPANYE · MULAI** untuk campaign atau **PERANG NUSANTARA** untuk mode perang.
 
 Jika browser membatasi iframe/penyimpanan saat dibuka sebagai `file://`, jalankan server lokal (tetap offline):
 
@@ -57,7 +58,7 @@ Darah perang tidak terbatas sesuai V5. Kampanye tetap menggunakan sistem damage 
 
 Perang mengirim skor dan jumlah unit musuh yang dieliminasi ke profil SKYBREAK saat keluar. Rumus reward integrasi saat ini: XP = `min(2500, floor(kill × 2 + score / 500))`; kredit = `min(1800, floor(kill × 1.5 + score / 1000))`. Save tetap menggunakan localStorage `skybreak_save`; save versi lama tetap dimuat lewat validator/migrasi SKYBREAK.
 
-Preset grafis di pengaturan SKYBREAK: **LOW, MEDIUM, HIGH, ULTRA, EXTREME, CINEMATIC**. Saat mode perang dibuka, preset diteruskan ke V5; V5 menyediakan skala resolusi, bayangan, SSAO, kabut volumetrik, bloom, motion blur, awan, pantulan air, kabut jarak, dan tekstur PBR, beserta resolusi dinamis. Beberapa parameter tingkat tinggi tetap dibatasi kemampuan GPU/perangkat.
+Preset grafis campaign yang tersedia: **LOW, MEDIUM, HIGH, ULTRA**. Saat mode perang dibuka, level preset tersebut diteruskan ke V5 untuk mengatur skala resolusi dan sejumlah efek rendering. Performa tetap bergantung pada GPU/perangkat.
 
 ## Struktur ringkas
 
@@ -95,4 +96,10 @@ Pengujian menggunakan Chromium headless dengan SwiftShader/software rendering. K
 
 ## Status yang perlu diketahui
 
-Ini adalah **build integrasi awal**, bukan klaim bahwa seluruh acceptance test sudah lulus. Menu SKYBREAK lama, briefing, dan sebagian teks kampanye masih menggunakan bahasa Inggris; lokalisasi seluruh antarmuka SKYBREAK ke Bahasa Indonesia belum selesai. Mode perang V5 sebagian besar memakai antarmuka Indonesia. Jalur file `index.html` telah diuji untuk menu, sedangkan mode perang paling lengkap diuji melalui HTTP lokal karena browser dapat menerapkan kebijakan origin khusus pada file lokal. Fungsi save lama dipertahankan, namun alur seluruh misi serta pembersihan objek berulang perlu uji lanjutan.
+Build 1.1.0 sudah menjalankan smoke test Chromium untuk startup, OP-01, gerak keyboard, lifecycle sepuluh misi, defend failure, fase Warden, progression, dan save/reload. Menu, briefing, dan sebagian besar teks kampanye masih berbahasa Inggris; lokalisasi seluruh campaign ke Bahasa Indonesia belum selesai. Laporan test yang lebih lama di atas berasal dari build integrasi awal; cakupan dan hasil pembaruan terbaru tercatat di `docs/testing-report.md`. Full campaign playthrough, perangkat touch nyata, dan GPU fisik belum diuji.
+
+## Pembaruan SKYBREAK: AIR COMBAT 1.1.0
+
+Pembaruan ini menyamakan preset grafis campaign menjadi empat tingkat, menghilangkan hitungan kill ganda, memperbaiki best mission rank, dan memastikan save tertunda di-flush saat halaman tersembunyi atau ditutup. Smoke test Chromium mencakup startup, peluncuran OP-01, input terbang, lifecycle sepuluh misi, defend failure, fase Warden, progression, dan save/reload.
+
+Jalankan QA dengan `npm run verify`. Laporan dan spesifikasi tersedia pada [`docs/project-audit.md`](docs/project-audit.md), [`docs/game-design.md`](docs/game-design.md), dan [`docs/testing-report.md`](docs/testing-report.md). Test otomatis tidak menggantikan playthrough manual penuh, uji perangkat sentuh, atau pengukuran GPU fisik. Gap seperti wingman AI dan dua boss yang belum dibuat dicatat di audit.

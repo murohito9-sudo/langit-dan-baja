@@ -173,9 +173,7 @@
     rec.plays++;
     rec.bestScore = Math.max(rec.bestScore, Math.round(result.score));
     rec.bestTime = Math.min(rec.bestTime, result.time);
-    if (St.ratingFor(rec.bestScore, def.par) === rating) rec.bestRating = rating;
-    else if (!first && rating === 'S') rec.bestRating = 'S';
-    else if (!first && rec.bestRating !== 'S' && rating > rec.bestRating) rec.bestRating = rating;
+    rec.bestRating = St.ratingFor(rec.bestScore, def.par);
     p.missions[missionId] = rec;
 
     var summary = { first: first, xp: xp, credits: credits, rating: rating, levelUps: 0, unlockedAircraft: [], unlockedMission: null, achievements: [] };

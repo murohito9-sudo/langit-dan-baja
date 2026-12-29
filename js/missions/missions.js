@@ -155,7 +155,6 @@
   Mission.prototype.onEnemyKilled = function (e) {
     this.kills++;
     this.score += e.score;
-    SB.State.profile.stats.kills++;
     if (e.isBoss) {
       SB.State.profile.stats.bossKills++;
       this.boss = null;
